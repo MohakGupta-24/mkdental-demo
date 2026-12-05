@@ -1,0 +1,124 @@
+---
+import '../styles/site.css';
+import Icon from '../components/Icon.astro';
+import CallButton from '../components/CallButton.astro';
+import { isPitchRoute, publicOrigin } from '../site-mode';
+import { branches, callbackHref, mainPhone, officialSite } from '../content';
+
+const {
+  title, description, branch, treatment, animatedHero = false,
+} = Astro.props as { title: string; description: string; branch?: typeof branches[number]; treatment?: string; animatedHero?: boolean };
+
+const path = Astro.url.pathname;
+const canonical = publicOrigin && !isPitchRoute(path) ? new URL(path, publicOrigin).href : undefined;
+const callback = callbackHref({ branch: branch?.id, treatment });
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/treatments/', label: 'Treatments' },
+  { href: '/branches/', label: 'Find a clinic' },
+  { href: '/about/', label: 'Dental team' },
+  { href: '/resources/', label: 'Blog' },
+];
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content={canonical ? "index, follow" : "noindex, nofollow"} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#263550" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/assets/favicon.jpeg" type="image/jpeg" />
+    <link rel="preload" href="/prototype/inter-tight-latin-wght-normal.DX-nOvPD.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    {animatedHero && <link rel="stylesheet" href="/prototype/base.css" />}
+    <title>{title} | MK Dental</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="wordmark" href="/" aria-label="MK Dental home">
+          <img src="/assets/mk-dental.jpeg" width="1024" height="262" alt="MK Dental" />
+        </a>
+        <nav class="desktop-nav" aria-label="Main">
+          {nav.map(item => <a href={item.href} aria-current={path === item.href ? 'page' : item.href !== '/' && path === item.href ? 'page' : item.href !== '/' && path.startsWith(item.href) ? 'location' : undefined}>{item.label}</a>)}
+        </nav>
+        <div class="header-actions">
+          <CallButton label="Call" className="header-phone" phone={branch?.phone} location={branch ? `MK Dental ${branch.name}` : undefined} />
+          {!animatedHero && <a class="button primary header-cta" href={callback}>Request a callback</a>}
+        </div>
+        <details class="mobile-menu">
+          <summary aria-label="Menu"><Icon name="menu" /></summary>
+          <nav aria-label="Mobile">
+            {nav.map(item => <a href={item.href} aria-current={path === item.href ? 'page' : item.href !== '/' && path.startsWith(item.href) ? 'location' : undefined}>{item.label}</a>)}
+            <a href={callback}>Request a callback</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="wordmark footer-brand" href="/" aria-label="MK Dental home"><img src="/assets/mk-dental.jpeg" width="1024" height="262" alt="MK Dental" loading="lazy" /></a>
+          <p>Dental care across four Hyderabad clinics.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <a href="/treatments/">All treatments</a>
+          <a href="/about/#team">Dental team</a>
+          <a href="/resources/">Dental guides and videos</a>
+          <a href="/#first-visit">Your first visit</a>
+        </div>
+        <div>
+          <h2>Locations</h2>
+          {branches.map(item => <a href={`/branches/${item.id}/`}>{item.name}</a>)}
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <CallButton label={mainPhone} className="footer-phone" />
+          <a href={callback}>Request a callback</a>
+        </div>
+      </div>
+      <div class="wrap footer-end"><span>{publicOrigin ? "MK Dental" : "MK Dental · Website design preview"}</span>{!publicOrigin && <div class="footer-preview-links"><a href="/preview/concepts/">Compare homepage concepts</a><a href={officialSite}>Current clinic website</a></div>}</div>
+    </footer>
+    {path !== '/book/' && path !== '/book' && (
+      <nav class="mobile-actions" aria-label="Appointment actions">
+        <CallButton label="Call clinic" phone={branch?.phone} location={branch ? `MK Dental ${branch.name}` : undefined} />
+        <a class="button primary" href={callback}><Icon name="calendar" size={17} /> Request a callback</a>
+      </nav>
+    )}
+    {!publicOrigin && <dialog id="call-demo" class="call-dialog" aria-labelledby="call-title">
+      <form method="dialog">
+        <div class="dialog-top"><span class="icon-tile"><Icon name="phone" /></span><button class="icon-button" aria-label="Close call preview" autofocus><Icon name="close" size={21} /></button></div>
+        <p class="eyebrow">Call preview</p>
+        <h2 id="call-title">MK Dental reception</h2>
+        <p id="call-number" class="call-number">{mainPhone}</p>
+        <p>In the live site, this opens your phone’s dialler. This preview places no call.</p>
+        <button class="button primary" value="close">Done</button>
+      </form>
+    </dialog>}
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !menu?.open) return;
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      });
+
+      const dialog = document.querySelector<HTMLDialogElement>('#call-demo');
+      const title = document.querySelector('#call-title');
+      const number = document.querySelector('#call-number');
+      document.querySelectorAll<HTMLButtonElement>('[data-call]').forEach(button => {
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          if (!dialog || !title || !number) return;
+          title.textContent = button.dataset.location ?? 'MK Dental reception';
+          number.textContent = button.dataset.phone ?? '';
+          dialog.showModal();
+        });
+      });
+    </script>
+  </body>
+</html>

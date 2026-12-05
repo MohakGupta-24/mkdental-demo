@@ -1,0 +1,48 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import TreatmentCard from '../../components/TreatmentCard.astro';
+import { treatments, groups } from '../../content';
+---
+<SiteLayout title="Dental treatments in Hyderabad" description="Browse all 11 dental treatments at MK Dental, including implants, root canal, braces and kids’ dentistry.">
+  <section class="page-intro">
+    <div class="wrap">
+      <p class="eyebrow hero-eyebrow">11 treatments</p>
+      <h1>Care for every smile,<br /> at every age.</h1>
+      <p class="lead">Start with your concern and see what you can discuss at a consultation.</p>
+    </div>
+  </section>
+  <section class="wrap treatment-directory" aria-label="Treatment directory">
+    <fieldset class="treatment-filter finder-options" hidden>
+      <legend class="visually-hidden">Filter treatments</legend>
+      {[{ id: 'all', name: 'All treatments' }, ...groups].map(group => (
+        <div class="finder-option">
+          <input class="visually-hidden" type="radio" name="treatment-filter" id={`filter-${group.id}`} value={group.id} checked={group.id === 'all'} />
+          <label for={`filter-${group.id}`}>{group.name}</label>
+        </div>
+      ))}
+    </fieldset>
+    <p class="visually-hidden" role="status" data-filter-status></p>
+    <div class="treatment-grid">
+      {treatments.map(treatment => <TreatmentCard treatment={treatment} />)}
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  const filter = document.querySelector<HTMLFieldSetElement>('.treatment-filter');
+  const cards = document.querySelectorAll<HTMLElement>('[data-treatment-group]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  if (filter && status) {
+    filter.addEventListener('change', event => {
+      const selection = event.target;
+      if (!(selection instanceof HTMLInputElement) || !selection.checked) return;
+      let visible = 0;
+      for (const card of cards) {
+        card.hidden = selection.value !== 'all' && card.dataset.treatmentGroup !== selection.value;
+        if (!card.hidden) visible++;
+      }
+      status.textContent = `${visible} ${visible === 1 ? 'treatment' : 'treatments'} shown.`;
+    });
+    filter.hidden = false;
+  }
+</script>

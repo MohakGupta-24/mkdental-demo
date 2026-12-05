@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import type { Treatment } from '../content';
+import imageSources from '../design/treatment-images.json';
+
+const { treatment } = Astro.props as { treatment: Treatment };
+const image = imageSources[treatment.id as keyof typeof imageSources];
+---
+<a class="treatment-card" href={`/treatments/${treatment.id}/`} data-treatment-group={treatment.group}>
+  <div class="treatment-card-photo">
+    <img src={image.src} width={image.width} height={image.height} loading="lazy" decoding="async" alt="" />
+  </div>
+  <div class="treatment-card-copy">
+    <h3>{treatment.name}</h3>
+    <span class="treatment-card-icon"><Icon name="plus" size={19} /></span>
+    <p>{treatment.summary}</p>
+  </div>
+</a>

@@ -1,0 +1,26 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import BranchCard from '../../components/BranchCard.astro';
+import CallButton from '../../components/CallButton.astro';
+import { branches } from '../../content';
+---
+<SiteLayout title="Our four Hyderabad locations" description="Find MK Dental’s KPHB, Miyapur, Nallagandla or Pragathi Nagar clinic. Check the address, phone number and directions.">
+  <section class="page-intro">
+    <div class="wrap">
+      <p class="eyebrow">Locations</p>
+      <h1>Find your MK Dental clinic</h1>
+      <p class="lead">Explore our four Hyderabad locations and choose the clinic that works for you.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="branch-grid directory-grid">
+        {branches.map(branch => <BranchCard branch={branch} />)}
+      </div>
+      <div class="inline-cta">
+        <div><h2>Need help choosing a clinic?</h2><p>Ask reception about a treatment or the best branch for you.</p></div>
+        <CallButton />
+      </div>
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+
+const steps = [
+  { icon: 'calendar', title: 'Before you arrive', text: 'Choose a branch and ask reception about available times and the consultation fee.' },
+  { icon: 'tooth', title: 'During your consultation', text: 'Tell the dentist what’s bothering you. They’ll examine your teeth and explain if any scans are needed.' },
+  { icon: 'clipboard', title: 'Before you decide', text: 'Ask about treatment options, estimated costs and how many visits may be needed.' },
+];
+---
+<section class="section first-visit" id="first-visit" aria-labelledby="first-visit-heading">
+  <div class="wrap visit-layout">
+    <div class="visit-intro">
+      <h2 id="first-visit-heading">Your first visit</h2>
+      <p>From choosing a clinic to talking through your treatment options.</p>
+      <a class="button primary" href="/branches/">Find your clinic</a>
+    </div>
+    <ol class="visit-steps">
+      {steps.map(step => (
+        <li>
+          <span class="visit-icon"><Icon name={step.icon} size={22} /></span>
+          <div><h3>{step.title}</h3><p>{step.text}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { branches, callbackHref } from '../content';
+import GoogleRating from './GoogleRating.astro';
+---
+<section id="clinics" class="section clinic-finder-section" aria-labelledby="finder-heading">
+  <div class="wrap">
+    <div class="section-title split">
+      <div><h2 id="finder-heading">Find your clinic</h2><p class="finder-lead">Compare all four Hyderabad locations and choose the one that works for you.</p></div>
+      <a class="text-link" href="/branches/">See full addresses</a>
+    </div>
+    <ul class="clinic-finder-grid">
+      {branches.map(branch => (
+        <li>
+          <dl>
+            <dt><Icon name="pin" size={21} /><a href={`/branches/${branch.id}/`}>{branch.name}</a></dt>
+            <dd>{branch.landmark}</dd>
+          </dl>
+          <GoogleRating branch={branch} />
+          <div class="clinic-card-links">
+            <a href={branch.map} target="_blank" rel="noreferrer">Directions<span class="visually-hidden"> to {branch.name} (opens Google Maps in a new tab)</span></a>
+          </div>
+          <a class="button primary" href={callbackHref({ branch: branch.id })}>Request a callback<span class="visually-hidden"> from {branch.name}</span></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

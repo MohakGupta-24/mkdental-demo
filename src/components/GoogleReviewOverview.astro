@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+import { branches } from '../content';
+import { branchReviewSnapshots, formatReviewCount, reviewsCheckedOn, totalGoogleReviews } from '../patient-content';
+
+const sharedRating = [...new Set(Object.values(branchReviewSnapshots).map(branch => branch.rating))];
+---
+<a class="hero-reviews" href="#clinics">
+  <Icon name="star" size={19} />
+  <span>
+    {sharedRating.length === 1 && <><strong>{sharedRating[0].toFixed(1)}/5</strong><span class="hero-review-dot" aria-hidden="true"> · </span></>}
+    <strong>{formatReviewCount(totalGoogleReviews)} Google reviews</strong>
+    <small>Across {branches.length} clinics<span class="visually-hidden">. Checked {reviewsCheckedOn}. See reviews by clinic.</span></small>
+  </span>
+</a>

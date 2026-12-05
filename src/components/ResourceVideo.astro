@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro';
+const { title, id } = Astro.props as { title: string; id: string };
+const videoUrl = `https://www.youtube.com/watch?v=${id}`;
+---
+<article class="resource-video">
+  <mk-video data-video-id={id} data-video-title={title}>
+    <div class="video-media">
+      <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} width="480" height="360" loading="lazy" alt="" />
+      <button type="button" class="video-play" aria-label={`Play ${title}`} hidden><Icon name="play" size={25} /></button>
+    </div>
+    <div class="video-caption">
+      <h3>{title}</h3>
+      <p class="video-status" role="status"></p>
+      <a class="text-link" href={videoUrl} target="_blank" rel="noreferrer">Watch on YouTube<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </div>
+  </mk-video>
+</article>
+
+<script>
+  type PlayerApi = { Player: new (
+    iframe: HTMLIFrameElement,
+    options: { events: { onReady: () => void; onError: () => void } },
+  ) => { destroy(): void } };
+  const videoWindow = window as typeof window & {
+    YT?: PlayerApi;
+    onYouTubeIframeAPIReady?: () => void;
+  };
+  let apiRequest: Promise<PlayerApi> | undefined;
+
+  function loadPlayerApi() {
+    if (videoWindow.YT?.Player) return Promise.resolve(videoWindow.YT);
+    apiRequest ??= new Promise<PlayerApi>((resolve, reject) => {
+      const script = document.createElement('script');
+      const timer = window.setTimeout(() => {
+        script.remove();
+        reject(new Error('YouTube API did not load'));
+      }, 7000);
+      videoWindow.onYouTubeIframeAPIReady = () => {
+        window.clearTimeout(timer);
+        if (videoWindow.YT?.Player) resolve(videoWindow.YT);
+        else reject(new Error('YouTube API did not initialise'));
+      };
+      script.addEventListener('error', () => {
+        window.clearTimeout(timer);
+        script.remove();
+        reject(new Error('YouTube API could not load'));
+      }, { once: true });
+      script.src = 'https://www.youtube.com/iframe_api';
+      document.head.append(script);
+    }).catch(error => {
+      apiRequest = undefined;
+      throw error;
+    });
+    return apiRequest;
+  }
+
+  class MkVideo extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>('.video-play');
+      const media = this.querySelector('.video-media');
+      const status = this.querySelector<HTMLElement>('.video-status');
+      const fallback = this.querySelector<HTMLAnchorElement>('.video-caption a');
+      const { videoId, videoTitle } = this.dataset;
+      if (!button || !media || !status || !fallback || !videoId || !videoTitle || !/^[\w-]{11}$/.test(videoId)) return;
+
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const iframe = document.createElement('iframe');
+        const url = new URL(`https://www.youtube-nocookie.com/embed/${videoId}`);
+        url.search = new URLSearchParams({ autoplay: '1', playsinline: '1', enablejsapi: '1', origin: location.origin }).toString();
+        iframe.title = videoTitle;
+        iframe.src = url.href;
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        media.classList.add('has-player');
+        media.replaceChildren(iframe);
+        status.textContent = 'Loading video…';
+        iframe.focus();
+
+        let player: ReturnType<typeof createPlayer> | undefined;
+        let failed = false;
+        function createPlayer(api: PlayerApi) {
+          return new api.Player(iframe, {
+            events: {
+              onReady: () => { window.clearTimeout(deadline); status!.textContent = ''; },
+              onError: showFallback,
+            },
+          });
+        }
+        function showFallback() {
+          if (failed) return;
+          failed = true;
+          window.clearTimeout(deadline);
+          const moveFocus = document.activeElement === iframe || document.activeElement === document.body;
+          player?.destroy();
+          media!.replaceChildren();
+          media!.setAttribute('hidden', '');
+          status!.textContent = 'This video couldn’t play here. You can still watch it on YouTube.';
+          if (moveFocus) fallback!.focus();
+        }
+
+        const deadline = window.setTimeout(showFallback, 14000);
+        try {
+          const api = await loadPlayerApi();
+          if (!failed) player = createPlayer(api);
+        } catch {
+          showFallback();
+        }
+      }, { once: true });
+    }
+  }
+  customElements.define('mk-video', MkVideo);
+</script>

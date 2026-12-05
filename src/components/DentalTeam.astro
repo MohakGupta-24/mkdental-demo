@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+import { team } from '../patient-content';
+const { preview = false } = Astro.props;
+---
+<section class="section team-section" id="team" aria-labelledby="team-heading">
+  <div class="wrap">
+    <div class="section-title split">
+      <h2 id="team-heading">Meet the dental team</h2>
+      <a class="text-link" href={preview ? '/about/#team' : 'https://www.mkdental.in/about-us/'}>{preview ? 'Explore the team’s credentials' : 'Team listing on MK Dental'}</a>
+    </div>
+    <ul class="team-grid">
+      {team.map(dentist => (
+        <li>
+          {dentist.image ? <img src={dentist.image} width="738" height="532" loading="lazy" alt="" /> : <span class="icon-tile"><Icon name="tooth" size={24} /></span>}
+          <div><h3>{dentist.name}</h3><p>{dentist.role}</p><span>{dentist.qualifications}</span></div>
+        </li>
+      ))}
+    </ul>
+    <p class="team-note">Ask your preferred clinic which dentist is available for your visit.</p>
+  </div>
+</section>

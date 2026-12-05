@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+import type { branches } from '../content';
+import { branchReviewSnapshots, formatReviewCount, googleReviews } from '../patient-content';
+
+const { branch } = Astro.props as { branch: typeof branches[number] };
+const review = branchReviewSnapshots[branch.id];
+---
+<a class="google-rating" href={googleReviews(branch.id)} target="_blank" rel="noreferrer">
+  <Icon name="star" size={18} />
+  <span><strong>{review.rating.toFixed(1)}<span class="visually-hidden"> out of 5</span></strong> <span class="google-rating-count">{formatReviewCount(review.count)} Google reviews</span></span>
+  <span class="visually-hidden"> for {branch.name} (opens in a new tab)</span>
+</a>

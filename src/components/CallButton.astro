@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import { mainPhone } from '../content';
+import { publicOrigin } from '../site-mode';
+
+const { phone = mainPhone, location = 'MK Dental reception', label = 'Call clinic', className = 'button secondary', iconSize = 17 } = Astro.props;
+const demoLabel = label === 'Call' ? 'Preview call' : label === phone ? label : 'Preview a call';
+---
+{publicOrigin ? (
+  <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} class={className}>
+    <Icon name="phone" size={iconSize} /> {label}
+  </a>
+) : (
+  <>
+    <button type="button" class={className} data-call data-phone={phone} data-location={location} aria-label={`Preview a call to ${location}`} hidden>
+      <Icon name="phone" size={iconSize} /> {demoLabel}
+    </button>
+    <noscript><span>{phone} (preview)</span></noscript>
+  </>
+)}

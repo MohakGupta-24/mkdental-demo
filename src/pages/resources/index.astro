@@ -1,0 +1,41 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ResourceVideo from '../../components/ResourceVideo.astro';
+import { articles, educationVideos, patientVideoIds } from '../../patient-content';
+import { officialSite } from '../../content';
+---
+<SiteLayout title="Dental guides, videos and patient stories" description="Read articles and watch videos published by MK Dental, including educational explainers and patient stories.">
+  <section class="page-intro resources-intro">
+    <div class="wrap">
+      <h1>Dental guides and videos</h1>
+      <p class="lead">Articles, treatment explainers and patient stories from MK Dental.</p>
+      <nav class="actions" aria-label="On this page">
+        <a class="button secondary" href="#articles">Articles</a>
+        <a class="button secondary" href="#dental-videos">Dental videos</a>
+        <a class="button secondary" href="#patient-videos">Patient videos</a>
+      </nav>
+    </div>
+  </section>
+  <section class="section" id="articles" aria-labelledby="articles-heading">
+    <div class="wrap">
+      <div class="section-title split"><h2 id="articles-heading">Articles</h2><a class="text-link" href={officialSite + 'blog/'}>MK Dental’s original blog</a></div>
+      <div class="resource-grid">
+        {articles.map(article => (
+          <article class="resource-article"><h3>{article.title}</h3><p>{article.summary}</p><a class="text-link" href={`/resources/${article.slug}/`}>Read the guide<span class="visually-hidden"> about {article.title}</span></a></article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section media-section" id="dental-videos" aria-labelledby="dental-videos-heading">
+    <div class="wrap">
+      <div class="section-title"><h2 id="dental-videos-heading">Dental videos</h2></div>
+      <div class="resource-grid">{educationVideos.map(video => <ResourceVideo {...video} />)}</div>
+    </div>
+  </section>
+  <section class="section" id="patient-videos" aria-labelledby="patient-videos-heading">
+    <div class="wrap">
+      <div class="section-title split"><h2 id="patient-videos-heading">Patient video testimonials</h2><a class="text-link" href={officialSite + 'gallery/'}>MK Dental’s original gallery</a></div>
+      <div class="resource-grid">{patientVideoIds.map((id, index) => <ResourceVideo id={id} title={`Patient story ${index + 1}`} />)}</div>
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,46 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import DentalTeam from '../components/DentalTeam.astro';
+import FirstVisit from '../components/FirstVisit.astro';
+import Impact from '../components/Impact.astro';
+import { practoUrl } from '../content';
+---
+<SiteLayout title="Meet Dr. Mohan Krishna Badisa" description="Meet MK Dental founder Dr. Mohan Krishna Badisa, BDS, MDS in Prosthodontics and Crown & Bridge.">
+  <section class="page-intro">
+    <div class="wrap about-grid">
+      <div>
+        <p class="eyebrow">Meet the founder</p>
+        <h1>Dr. Mohan Krishna Badisa</h1>
+        <p class="lead">BDS, MDS in Prosthodontics and Crown &amp; Bridge</p>
+        <p>Dr. Badisa’s work includes dental implants and restoring or replacing teeth. He worked as a senior implantologist before founding MK Dental.</p>
+        <div class="actions">
+          <a class="button primary" href="/book/">Request a callback</a>
+          <a class="button secondary" href={practoUrl} target="_blank" rel="noreferrer">View Practo profile<span class="visually-hidden"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+      <img class="about-photo" src="/assets/dr-mohan-krishna.jpeg" width="738" height="532" alt="Dr. Mohan Krishna Badisa" fetchpriority="high" />
+    </div>
+  </section>
+  <DentalTeam />
+  <Impact profile />
+  <section class="section">
+    <div class="wrap detail-body">
+      <div class="body-copy">
+        <h2>Qualifications</h2>
+        <ul class="credentials">
+          <li><strong>BDS, 2012</strong><span>Dr. NTR University of Health Sciences</span></li>
+          <li><strong>MDS, 2016</strong><span>Prosthodontics and Crown &amp; Bridge, Dr. NTR University of Health Sciences</span></li>
+          <li><strong>Indian Prosthodontic Society</strong><span>Membership listed on Practo</span></li>
+          <li><strong>Dental council registration</strong><span>Andhra Pradesh State Dental Council · A-12993, as listed on Practo</span></li>
+        </ul>
+        <a class="text-link" href="https://www.mkdental.in/about-us/">View MK Dental’s published biography</a>
+      </div>
+      <aside class="info-card">
+        <h2>Ask about availability</h2>
+        <p>Choose your preferred branch and ask reception about the dentist and appointment times for your treatment.</p>
+        <a class="button secondary" href="/branches/">Find your clinic</a>
+      </aside>
+    </div>
+  </section>
+  <FirstVisit />
+</SiteLayout>

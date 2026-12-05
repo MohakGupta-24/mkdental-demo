@@ -1,0 +1,26 @@
+---
+import GoogleReviewOverview from './GoogleReviewOverview.astro';
+import Icon from './Icon.astro';
+import { branches } from '../content';
+import { branchReviewSnapshots, formatReviewCount } from '../patient-content';
+---
+<section class="page-intro neighbourhood-intro" aria-labelledby="neighbourhood-title">
+  <div class="wrap neighbourhood-grid">
+    <div class="neighbourhood-copy">
+      <GoogleReviewOverview />
+      <h1 id="neighbourhood-title">Dental care close to home.</h1>
+      <p class="lead">Choose the MK Dental clinic that suits you. Check the address, get directions, or request a callback from that branch.</p>
+    </div>
+    <nav id="clinics" class="neighbourhood-clinics" aria-labelledby="neighbourhood-clinics-title">
+      <h2 id="neighbourhood-clinics-title">Choose your clinic</h2>
+      <ul>
+        {branches.map(branch => (
+          <li><a href={`/branches/${branch.id}/`}>
+            <Icon name="pin" size={21} />
+            <span><strong>{branch.name}</strong><small>{branch.landmark}</small><small class="neighbourhood-rating">{branchReviewSnapshots[branch.id].rating.toFixed(1)}/5 · {formatReviewCount(branchReviewSnapshots[branch.id].count)} Google reviews</small></span>
+          </a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</section>

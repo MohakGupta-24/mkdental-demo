@@ -1,0 +1,92 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import CallButton from '../../components/CallButton.astro';
+import Icon from '../../components/Icon.astro';
+import GoogleRating from '../../components/GoogleRating.astro';
+import { branches, callbackHref } from '../../content';
+
+export function getStaticPaths() {
+  return branches.map(branch => ({ params: { id: branch.id }, props: { branch } }));
+}
+
+const { branch } = Astro.props;
+const callback = callbackHref({ branch: branch.id });
+const verifiedMiyapurProfile = 'https://business.google.com/v/mk-dental-best-dental-clinic-and-implant-center-near-me-in-miyapur-hyderabad/012213615453424969669/95b8/_';
+const photos = branch.id === 'miyapur' ? {
+  source: verifiedMiyapurProfile, publisher: 'MK Dental’s verified Google profile', size: 568,
+  items: [
+    { file: 'miyapur-photo-0.webp', alt: 'MK Dental signage on the Miyapur building' },
+    { file: 'miyapur-photo-1.webp', alt: 'Entrance to the MK Dental Miyapur clinic' },
+  ],
+} : branch.id === 'kphb' ? {
+  source: 'https://www.practo.com/hyderabad/clinic/mk-dental-kukatpally', publisher: 'MK Dental’s KPHB listing on Practo', size: 675,
+  items: [
+    { file: 'kphb-photo-1.webp', alt: 'Consultation room at the KPHB clinic' },
+    { file: 'kphb-photo-2.webp', alt: 'Dental treatment room at the KPHB clinic' },
+  ],
+} : null;
+const location = `MK Dental ${branch.name}`;
+---
+<SiteLayout title={`Dental clinic in ${branch.area}`} description={`Find the MK Dental ${branch.name} clinic near ${branch.landmark}. View directions and request a callback.`} branch={branch}>
+  <section class="page-intro">
+    <div class="wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/branches/">Locations</a><span>/</span><span aria-current="page">{branch.name}</span></nav>
+      <div class="detail-intro-grid">
+        <div>
+          <h1>MK Dental in {branch.area}</h1>
+          <p class="lead">{branch.landmark}</p>
+          <div class="actions">
+            <CallButton phone={branch.phone} location={location} label="Call clinic" className="button primary" />
+            <a class="button secondary" href={callback}>Request a callback</a>
+          </div>
+        </div>
+        <aside class="info-card" aria-label={`${branch.name} clinic address and directions`}>
+          <span class="icon-tile"><Icon name="pin" size={25} /></span>
+          <h2>Clinic address</h2>
+          <address>{branch.address}</address>
+          <a class="button secondary" href={branch.map} target="_blank" rel="noreferrer">Get directions<span class="visually-hidden"> (opens Google Maps in a new tab)</span></a>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap detail-body">
+      <div class="body-copy">
+        <h2>Plan your visit</h2>
+        <p>Contact the {branch.name} front desk to confirm who is available, which treatments the branch can provide, and what the consultation includes.</p>
+        <p>Tell reception if you’re booking for a child or need another person to come with you. They can help you plan the visit.</p>
+        <a class="text-link" href="/treatments/">Browse dental treatments</a>
+        {branch.id === 'kphb' && (
+          <div class="detail-note">
+            <h3>Looking for Dr. Badisa?</h3>
+            <p>His Practo profile lists the KPHB clinic. Ask reception to confirm his schedule.</p>
+            <a class="text-link" href="/about/">Meet Dr. Badisa</a>
+          </div>
+        )}
+        {photos && (
+          <figure class="branch-photo">
+            <div>
+              {photos.items.map(photo => <img src={`/assets/official/${photo.file}`} width={photos.size} height={photos.size} loading="lazy" alt={photo.alt} />)}
+            </div>
+            <figcaption><a href={photos.source}>Clinic photos from {photos.publisher}</a></figcaption>
+          </figure>
+        )}
+        <div class="detail-note branch-review">
+          <h3>{branch.name} patient reviews</h3>
+          <p>Open this branch’s Google listing for recent reviews and photos.</p>
+          <GoogleRating branch={branch} />
+          {branch.id === 'kphb' && <p><a class="text-link" href="https://www.practo.com/hyderabad/clinic/mk-dental-kukatpally/reviews">Read KPHB patient stories on Practo</a></p>}
+          {branch.id === 'miyapur' && <p>One reviewer who visited both Miyapur and KPHB highlighted the team’s care during appointments for a tooth extraction and teeth alignment.</p>}
+          {branch.id === 'miyapur' && <p><a class="text-link" href={verifiedMiyapurProfile + '/rev/'}>See reviews on the verified business profile</a></p>}
+        </div>
+      </div>
+      <aside class="info-card">
+        <span class="icon-tile"><Icon name="clock" size={25} /></span>
+        <h2>Before you travel</h2>
+        <p>Call to confirm today’s hours and appointment availability.</p>
+        <CallButton phone={branch.phone} location={location} label={branch.phone} />
+        <p><a class="text-link neutral" href={branch.original}>View the clinic’s original listing</a></p>
+      </aside>
+    </div>
+  </section>
+</SiteLayout>

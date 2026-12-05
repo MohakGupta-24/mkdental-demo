@@ -1,0 +1,195 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import CallButton from '../components/CallButton.astro';
+import Icon from '../components/Icon.astro';
+import { callbackPath } from '../site-mode';
+import { mainPhone } from '../content';
+import { branches, treatments } from '../content';
+---
+<SiteLayout title="Request a callback" description={callbackPath ? "Request a callback from your preferred MK Dental clinic." : "Try MK Dental’s appointment callback flow using sample details in this pitch preview."}>
+  <section class="booking-page">
+    <div class="wrap booking-grid">
+      <div class="booking-intro">
+        <h1>Request a callback</h1>
+        <p class="lead">{callbackPath ? 'Share where you’d like to visit. Reception will call to discuss availability and confirm your appointment time.' : 'This is a booking demo. Use sample details to see how a callback request would work.'}</p>
+        <aside class="booking-help">
+          <span class="icon-tile"><Icon name="phone" size={22} /></span>
+          <div><h2>Prefer to speak to someone?</h2><p>{callbackPath ? "Call reception for help choosing a clinic." : "Preview the dialler and see the reception number."}</p><CallButton className="header-phone" label="Call reception" /></div>
+        </aside>
+      </div>
+      <div class="booking-card">
+        {!callbackPath && <div class="booking-label"><span class="demo-label">Demo</span><p>Use sample details to try the appointment flow.</p></div>}
+        <noscript><p>{callbackPath ? `Call reception at ${mainPhone} to request an appointment.` : "Enable JavaScript to try the callback preview."}</p></noscript>
+        <form id="callback-form" method="dialog" data-endpoint={callbackPath} novalidate hidden>
+          {!callbackPath && <button type="button" class="button secondary sample-button" id="fill-sample">Use sample details</button>}
+          <div class="form-row">
+            <div class="field">
+              <label for="patient-name">Name</label>
+              <input id="patient-name" required maxlength="100" autocomplete={callbackPath ? "name" : "off"} />
+              <p class="field-error" id="name-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="patient-phone">Mobile number</label>
+              <input id="patient-phone" type="tel" inputmode="tel" required maxlength="22" autocomplete={callbackPath ? "tel" : "off"} aria-describedby="phone-hint" />
+              <p class="input-hint" id="phone-hint">Use an Indian mobile number.</p>
+              <p class="field-error" id="phone-error" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="clinic-choice">Preferred clinic</label>
+            <select id="clinic-choice" required>
+              <option value="">Choose your clinic</option>
+              {branches.map(branch => <option value={branch.id}>{branch.name}</option>)}
+              <option value="help">Help me choose a clinic</option>
+            </select>
+            <p class="field-error" id="clinic-error" hidden></p>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="treatment-choice">Treatment <span>(optional)</span></label>
+              <select id="treatment-choice">
+                <option value="">Select a treatment</option>
+                <option value="check-up">Check-up / Not sure</option>
+                {treatments.map(treatment => <option value={treatment.id}>{treatment.name}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="time-choice">Callback window <span>(optional)</span></label>
+              <select id="time-choice">
+                <option value="">Any time</option>
+                <option value="morning">Morning</option>
+                <option value="afternoon">Afternoon</option>
+                <option value="evening">Evening</option>
+              </select>
+            </div>
+          </div>
+          <p class="input-hint booking-disclosure">{callbackPath ? "We’ll use these details to contact you about your request. Reception confirms the appointment separately." : "Your entries stay in this preview. Reception receives no request."}</p>
+          <p class="field-error" id="request-error" role="alert"></p>
+          <button type="submit" class="button primary"><Icon name="calendar" size={18} /> <span data-submit-label>{callbackPath ? "Send callback request" : "Send demo request"}</span></button>
+        </form>
+        <section id="callback-complete" class="callback-complete" hidden aria-labelledby="callback-result-title">
+          <span class="icon-tile"><Icon name="check" size={25} /></span>
+          <h2 id="callback-result-title" tabindex="-1">{callbackPath ? "Callback request received" : "Demo request complete"}</h2>
+          <p id="callback-result"></p>
+          <button type="button" class="button secondary" id="reset-demo">{callbackPath ? "Make another request" : "Try again"}</button>
+        </section>
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#callback-form')!;
+  const name = document.querySelector<HTMLInputElement>('#patient-name')!;
+  const phone = document.querySelector<HTMLInputElement>('#patient-phone')!;
+  const clinic = document.querySelector<HTMLSelectElement>('#clinic-choice')!;
+  const treatment = document.querySelector<HTMLSelectElement>('#treatment-choice')!;
+  const result = document.querySelector<HTMLElement>('#callback-complete')!;
+  const resultTitle = document.querySelector<HTMLElement>('#callback-result-title')!;
+  const resultText = document.querySelector<HTMLElement>('#callback-result')!;
+  const params = new URLSearchParams(location.search);
+  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+  const defaultSubmitLabel = submitLabel.textContent;
+  const requestError = document.querySelector<HTMLElement>('#request-error')!;
+  const endpoint = form.dataset.endpoint;
+  let priorRequest: { body: string; id: string } | undefined;
+
+  function preselect() {
+    const requestedClinic = params.get('branch');
+    const requestedTreatment = params.get('treatment');
+    if (Array.from(clinic.options).some(option => option.value === requestedClinic)) clinic.value = requestedClinic ?? '';
+    if (Array.from(treatment.options).some(option => option.value === requestedTreatment)) treatment.value = requestedTreatment ?? '';
+  }
+
+  const validation = [
+    { input: name, error: document.querySelector<HTMLElement>('#name-error')!, valid: () => !!name.value.trim(), message: 'Enter your name.' },
+    { input: phone, error: document.querySelector<HTMLElement>('#phone-error')!, valid: () => /^(?:\+?91)?[6-9]\d{9}$/.test(phone.value.replace(/[\s()-]/g, '')), message: 'Enter a valid 10-digit Indian mobile number.' },
+    { input: clinic, error: document.querySelector<HTMLElement>('#clinic-error')!, valid: () => !!clinic.value, message: 'Choose a clinic or select “Help me choose a clinic”.' },
+  ];
+
+  function showError(field: typeof validation[number], invalid: boolean) {
+    if (invalid) field.input.setAttribute('aria-invalid', 'true');
+    else field.input.removeAttribute('aria-invalid');
+    const descriptions = [field.input === phone ? 'phone-hint' : '', invalid ? field.error.id : ''].filter(Boolean);
+    if (descriptions.length) field.input.setAttribute('aria-describedby', descriptions.join(' '));
+    else field.input.removeAttribute('aria-describedby');
+    field.error.textContent = invalid ? field.message : '';
+    field.error.hidden = !invalid;
+  }
+
+  for (const field of validation) {
+    field.input.addEventListener('input', () => {
+      if (field.input.hasAttribute('aria-invalid') && field.valid()) showError(field, false);
+    });
+  }
+
+  document.querySelector('#fill-sample')?.addEventListener('click', () => {
+    name.value = 'Sample Patient';
+    phone.value = '9000000000';
+    if (!clinic.value) clinic.value = 'help';
+    if (!treatment.value) treatment.value = 'check-up';
+    validation.forEach(field => showError(field, false));
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    requestError.textContent = '';
+    const invalidFields = validation.filter(field => !field.valid());
+    validation.forEach(field => showError(field, invalidFields.includes(field)));
+    if (invalidFields.length) {
+      invalidFields[0].input.focus();
+      return;
+    }
+
+    const desk = clinic.value === 'help'
+      ? 'MK Dental reception'
+      : `${clinic.selectedOptions[0].textContent?.trim()} reception`;
+    if (endpoint) {
+      const body = JSON.stringify({
+        name: name.value.trim(),
+        phone: phone.value.replace(/[\s()-]/g, ''),
+        branch: clinic.value,
+        treatment: treatment.value || null,
+        window: form.querySelector<HTMLSelectElement>('#time-choice')?.value || null,
+      });
+      if (priorRequest?.body !== body) priorRequest = { body, id: crypto.randomUUID() };
+      submit.disabled = true;
+      submitLabel.textContent = 'Sending request…';
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': priorRequest.id },
+          body,
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!response.ok || (await response.json()).accepted !== true) throw new Error('Request not confirmed');
+      } catch {
+        requestError.textContent = 'We could not confirm receipt. Try again or call reception. Your entries are still here.';
+        return;
+      } finally {
+        submit.disabled = false;
+        submitLabel.textContent = defaultSubmitLabel;
+      }
+      priorRequest = undefined;
+      resultText.textContent = `${desk} will contact you to confirm availability and a time.`;
+    } else {
+      resultText.textContent = `This was a simulation. In the live site, ${desk} would receive the request and call to confirm a time.`;
+    }
+    form.reset();
+    form.hidden = true;
+    result.hidden = false;
+    resultTitle.focus();
+  });
+
+  document.querySelector('#reset-demo')?.addEventListener('click', () => {
+    preselect();
+    result.hidden = true;
+    form.hidden = false;
+    name.focus();
+  });
+
+  preselect();
+  form.hidden = false;
+</script>

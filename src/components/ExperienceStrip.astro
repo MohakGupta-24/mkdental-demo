@@ -1,0 +1,20 @@
+---
+import { branches, officialSite } from '../content';
+
+const highlights = [
+  { value: '10,000+', label: 'Dental implants' },
+  { value: '5,000+', label: 'Smile-design cases' },
+  { value: '50,000+', label: 'Root canal treatments' },
+  { value: '12+', label: 'Years in dentistry for Dr. Badisa' },
+  { value: branches.length, label: 'Hyderabad clinics' },
+];
+---
+<section class="section experience-strip" id="achievements" aria-labelledby="experience-strip-heading">
+  <div class="wrap">
+    <h2 id="experience-strip-heading">MK Dental’s track record</h2>
+    <dl class="experience-figures">
+      {highlights.map(item => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+    </dl>
+    <p class="source-note">Treatment totals and experience reported by <a href={officialSite}>MK Dental</a>. <a href="/about/#achievements">See Dr. Badisa’s credentials</a>.</p>
+  </div>
+</section>

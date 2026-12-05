@@ -1,0 +1,51 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { branches } from '../../content';
+---
+<SiteLayout title="Homepage concepts" description="Compare three homepage directions for MK Dental, all in Navy &amp; Gold.">
+  <section class="page-intro concept-intro" aria-labelledby="concepts-title">
+    <div class="wrap">
+      <h1 id="concepts-title">MK Dental homepage concepts</h1>
+      <p class="lead">Three ways to welcome patients, all in Navy &amp; Gold.</p>
+    </div>
+  </section>
+  <div class="wrap concept-grid">
+    <article class="concept-card">
+      <div class="concept-sample sample-animated" aria-hidden="true">
+        <strong>Expert hands.<br />Honest care.</strong>
+        <span class="concept-tooth"><Icon name="tooth" size={62} /></span>
+      </div>
+      <div class="concept-copy">
+        <p class="concept-number">Concept 1</p>
+        <h2>Animated original</h2>
+        <p>The floating tooth, treatment links and booking badge from the original design.</p>
+        <a class="button primary" href="/">Open animated original</a>
+      </div>
+    </article>
+    <article class="concept-card">
+      <div class="concept-sample sample-portrait" aria-hidden="true">
+        <strong>Dental care in Hyderabad</strong>
+        <img src="/assets/dr-mohan-krishna.jpeg" width="738" height="532" alt="" />
+      </div>
+      <div class="concept-copy">
+        <p class="concept-number">Concept 2</p>
+        <h2>Meet the dentist</h2>
+        <p>Dr. Badisa’s portrait, credentials and clear next steps lead the page.</p>
+        <a class="button primary" href="/concepts/portrait/">Open dentist-led concept</a>
+      </div>
+    </article>
+    <article class="concept-card">
+      <div class="concept-sample sample-neighbourhood" aria-hidden="true">
+        <strong>Dental care close to home.</strong>
+        <ul>{branches.map(branch => <li>{branch.name}</li>)}</ul>
+      </div>
+      <div class="concept-copy">
+        <p class="concept-number">Concept 3</p>
+        <h2>Choose your clinic</h2>
+        <p>All four locations are visible up front, with landmarks and a direct link to each clinic.</p>
+        <a class="button primary" href="/concepts/neighbourhood/">Open clinic-first concept</a>
+      </div>
+    </article>
+  </div>
+</SiteLayout>

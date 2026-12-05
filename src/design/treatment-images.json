@@ -1,0 +1,57 @@
+{
+  "dental-implants": {
+    "src": "/assets/official/dental-implants.webp",
+    "width": 736,
+    "height": 556
+  },
+  "root-canal": {
+    "src": "/assets/official/root-canal.webp",
+    "width": 626,
+    "height": 417
+  },
+  "braces-and-aligners": {
+    "src": "/assets/official/braces-and-aligners.webp",
+    "width": 508,
+    "height": 338
+  },
+  "smile-designing": {
+    "src": "/assets/official/smile-designing.webp",
+    "width": 555,
+    "height": 340
+  },
+  "scaling-and-whitening": {
+    "src": "/assets/official/scaling-and-whitening.webp",
+    "width": 740,
+    "height": 493
+  },
+  "crowns-and-bridges": {
+    "src": "/assets/official/crowns-and-bridges.webp",
+    "width": 1024,
+    "height": 576
+  },
+  "teeth-filling": {
+    "src": "/assets/official/teeth-filling.webp",
+    "width": 1024,
+    "height": 768
+  },
+  "tooth-extraction": {
+    "src": "/assets/official/tooth-extraction.webp",
+    "width": 626,
+    "height": 417
+  },
+  "dentures": {
+    "src": "/assets/official/dentures.webp",
+    "width": 740,
+    "height": 493
+  },
+  "gum-care": {
+    "src": "/assets/official/gum-care.webp",
+    "width": 626,
+    "height": 418
+  },
+  "kids-dentistry": {
+    "src": "/assets/official/kids-dentistry.webp",
+    "width": 740,
+    "height": 493
+  }
+}

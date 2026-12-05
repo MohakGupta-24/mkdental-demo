@@ -1,0 +1,17 @@
+---
+import GoogleRating from './GoogleRating.astro';
+import Icon from './Icon.astro';
+import { branches } from '../content';
+const { branch, compact = false } = Astro.props as { branch: typeof branches[number]; compact?: boolean };
+---
+<article class="branch-card">
+  <span class="icon-tile"><Icon name="pin" size={23} /></span>
+  <h3><a href={`/branches/${branch.id}/`}>{branch.name}</a></h3>
+  <p>{branch.landmark}</p>
+  {!compact && <p class="branch-address">{branch.address}</p>}
+  <GoogleRating branch={branch} />
+  <div class="branch-links">
+    <a class="text-link" href={`/branches/${branch.id}/`}>Clinic details<span class="visually-hidden"> for {branch.name}</span></a>
+    <a class="text-link neutral" href={branch.map} target="_blank" rel="noreferrer">Directions<span class="visually-hidden"> to {branch.name} (opens Google Maps in a new tab)</span></a>
+  </div>
+</article>

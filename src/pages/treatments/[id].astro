@@ -1,0 +1,66 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Icon from '../../components/Icon.astro';
+import CallButton from '../../components/CallButton.astro';
+import FirstVisit from '../../components/FirstVisit.astro';
+import { branches, treatments, groups, callbackHref } from '../../content';
+import { articles, educationVideos } from '../../patient-content';
+import imageSources from '../../design/treatment-images.json';
+
+export function getStaticPaths() {
+  return treatments.map(treatment => ({ params: { id: treatment.id }, props: { treatment } }));
+}
+
+const { treatment } = Astro.props;
+const group = groups.find(item => item.id === treatment.group);
+const callback = callbackHref({ treatment: treatment.id });
+const resources = [...articles.filter(item => item.treatment === treatment.id).map(item => ({ title: item.title, href: '/resources/' + item.slug + '/' })), ...educationVideos.filter(item => item.treatment === treatment.id).map(item => ({ title: item.title, href: 'https://www.youtube.com/watch?v=' + item.id }))];
+const image = imageSources[treatment.id as keyof typeof imageSources];
+---
+<SiteLayout title={`${treatment.name} in Hyderabad`} description={treatment.summary} treatment={treatment.id}>
+  <section class="page-intro">
+    <div class="wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/treatments/">Treatments</a><span>/</span><span aria-current="page">{treatment.name}</span></nav>
+      <div class="detail-intro-grid">
+        <div>
+          <p class="eyebrow">{group?.name}</p>
+          <h1>{treatment.name}</h1>
+          <p class="lead">{treatment.summary}</p>
+          <div class="actions">
+            <a class="button primary" href={callback}><Icon name="calendar" size={18} /> Request a callback</a>
+            {treatment.group === 'repair' ? <CallButton /> : <a class="button secondary" href="#treatment-branches">Choose a clinic</a>}
+          </div>
+        </div>
+        <figure class="treatment-hero-photo">
+          <img src={image.src} width={image.width} height={image.height} fetchpriority="high" alt="" />
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap detail-body">
+      <div class="body-copy">
+        <h2>What happens at the consultation?</h2>
+        <p>{treatment.firstVisit}</p>
+        <h2>What affects cost and timing?</h2>
+        <p>{treatment.cost}</p>
+        {treatment.id === 'dental-implants' && <p><a href="/about/" class="text-link">Meet Dr. Badisa, MK Dental’s founder and prosthodontist</a></p>}
+        {resources.length > 0 && <>
+          <h2>From MK Dental</h2>
+          <ul>{resources.map(item => <li><a class="text-link" href={item.href}>{item.title}</a></li>)}</ul>
+        </>}
+        <h2>A question to bring</h2>
+        <div class="faq"><details open><summary>{treatment.question}<Icon name="plus" size={19} /></summary><p>{treatment.answer}</p></details></div>
+      </div>
+      <aside class="info-card" id="treatment-branches">
+        <span class="icon-tile"><Icon name="pin" size={25} /></span>
+        <h2>Ask your preferred clinic</h2>
+        <p>Reception can confirm which branch has the right appointment for you.</p>
+        <ul class="choice-list">
+          {branches.map(branch => <li><a href={callbackHref({ branch: branch.id, treatment: treatment.id })}>{branch.name}<span class="visually-hidden"> callback for {treatment.name}</span></a></li>)}
+        </ul>
+      </aside>
+    </div>
+  </section>
+  <FirstVisit />
+</SiteLayout>
