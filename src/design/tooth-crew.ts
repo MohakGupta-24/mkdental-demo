@@ -74,7 +74,7 @@ const sparkle = (x: number, y: number, s: number, delay: number) =>
   `<g transform="translate(${x} ${y}) scale(${s})"><path class="crew-sparkle" style="animation-delay:${delay}s" d="M0-5 1.2-1.2 5 0 1.2 1.2 0 5-1.2 1.2-5 0-1.2-1.2Z" fill="#fff"/></g>`;
 
 export const toothCrew = `
-<g class="tooth-crew" aria-hidden="true">
+<svg class="tooth-crew-layer" viewBox="0 0 420 470" aria-hidden="true" focusable="false"><g class="tooth-crew">
   <!-- 1. Brusher on the left cusp -->
   <g class="crew-drop"><g transform="translate(124 61) scale(1.45)">
     <g class="crew-bob">
@@ -116,4 +116,4 @@ export const toothCrew = `
     </g>
   </g></g>
   ${sparkle(170, 132, 1, 0.6)}${sparkle(204, 112, 0.7, 1.5)}${sparkle(246, 140, 0.9, 2.2)}
-</g>`;
+</g></svg>`;

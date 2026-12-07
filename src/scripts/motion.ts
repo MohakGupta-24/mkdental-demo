@@ -1,25 +1,19 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-declare global { interface Window { __motionReady?: boolean; __lenis?: Lenis | null } }
+declare global { interface Window { __motionReady?: boolean } }
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
 const EASE = 'expo.out';
+// Scrolling is the browser's own (fast, off the main thread); anchor links glide via CSS scroll-behavior.
 
-/* ---------------------------------------------------------------- smooth scroll */
-let lenis: Lenis | null = null;
-function initLenis() {
-  lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
-  window.__lenis = lenis;
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis!.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
+// In-page links glide with the browser's own smooth scrolling (respects scroll-padding).
+function anchors() {
   document.addEventListener('click', e => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
     const hash = a?.getAttribute('href');
@@ -27,12 +21,25 @@ function initLenis() {
     const target = document.querySelector<HTMLElement>(hash);
     if (!target) return;
     e.preventDefault();
-    lenis!.scrollTo(target, { offset: -24, duration: 1.4 });
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     history.replaceState(null, '', hash);
   });
-  // Keep native behaviour inside open dialogs.
-  document.querySelectorAll('dialog').forEach(d => d.setAttribute('data-lenis-prevent', ''));
 }
+
+/* ---------------------------------------------------------------- one shared "has come into view" watcher */
+// A single IntersectionObserver for every reveal, count-up and photo effect, instead of dozens of scroll listeners.
+const watchers = new Map<Element, (el: HTMLElement, order: number) => void>();
+const seen = new IntersectionObserver(entries => {
+  let order = 0;
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const run = watchers.get(entry.target);
+    seen.unobserve(entry.target);
+    watchers.delete(entry.target);
+    run?.(entry.target as HTMLElement, order++);
+  }
+}, { rootMargin: '0px 0px -8% 0px' });
+const whenSeen = (el: Element, run: (el: HTMLElement, order: number) => void) => { watchers.set(el, run); seen.observe(el); };
 
 /* ---------------------------------------------------------------- header + progress */
 function header() {
@@ -68,7 +75,6 @@ function header() {
 function splitHeadings() {
   const targets = $$([
     'main h2:not(.visually-hidden)',
-    '.page-intro h1', '.booking-intro h1',
   ].join(','))
     .filter(el => !el.closest('.info-card, .booking-card, .booking-help, .callback-complete, dialog, .concept-card, .prototype-hero'));
   targets.forEach(el => {
@@ -93,26 +99,27 @@ const REVEAL = [
   '.testimonial-grid > li', '.branch-review-links > li', '.resource-grid > *', '.why-layout li',
   '.branch-grid > *', '.info-card', '.faq details', '.stories', '.credentials li', '.choice-list li',
   '.concept-card', '.founder-feature > div', '.impact-stats li', '.impact-copy > :not(h2)', '.booking-card',
-  '.neighbourhood-clinics li', '.visit-intro > :not(h2)', '.closing-inner > :not(div)', '.closing-inner > div > p',
+  '.neighbourhood-clinics li', '.visit-intro > :not(h2)', '.visit-steps li', '.closing-inner > :not(div)', '.closing-inner > div > p',
   '.section-title > p', '.section-title > a', '.finder-lead', '.source-note', '.team-note', '.branch-review-heading',
-  '.patient-video-more', '.body-copy > *', '.detail-note', '.inline-cta', '.branch-photo', '.page-intro .lead',
-  '.page-intro .actions', '.page-intro .breadcrumbs', '.page-intro .eyebrow', '.treatment-hero-photo', '.about-photo',
-  '.booking-intro > *:not(h1)', '.experience-figures > div',
+  '.patient-video-more', '.body-copy > *', '.detail-note', '.inline-cta', '.branch-photo',
+  '.treatment-hero-photo', '.about-photo', '.experience-figures > div', '.treatment-marquee',
 ].join(',');
 
+// Elements fade up with CSS transitions (GPU-friendly); JS only adds a class when they come into view.
 function reveals() {
-  const items = $$(REVEAL).filter(el => !el.closest('.prototype-hero'));
-  gsap.set(items, { opacity: 0, y: 42 });
-  ScrollTrigger.batch(items, {
-    start: 'top 92%', once: true,
-    onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, ease: EASE, stagger: 0.08, overwrite: 'auto', clearProps: 'transform' }),
-  });
-  // Filters and tabs can reveal elements that were hidden at load.
-  document.addEventListener('change', () => requestAnimationFrame(() => {
-    ScrollTrigger.refresh();
-    items.filter(el => !el.hidden && +getComputedStyle(el).opacity < 1 && el.getBoundingClientRect().top < innerHeight)
-      .forEach(el => gsap.to(el, { opacity: 1, y: 0, duration: 0.8, ease: EASE }));
-  }));
+  const show = (el: HTMLElement, order: number) => {
+    const delay = Math.min(order * 80, 400);
+    if (delay) el.style.transitionDelay = `${delay}ms`;
+    el.classList.add('is-in');
+    // Once settled, hand transitions back to the element's own hover effects.
+    setTimeout(() => { el.style.transitionDelay = ''; el.classList.add('is-done'); }, delay + 1700);
+  };
+  // Anything at the top of a page (hero, page intro) is animated by CSS on first paint instead.
+  const atTop = (el: Element) => !!el.closest('.prototype-hero, .page-intro, .booking-page');
+  $$(REVEAL).filter(el => !atTop(el)).forEach(el => { el.classList.add('reveal'); whenSeen(el, show); });
+  // Photos: framed photos open from a clipped frame; card photos settle from a slight zoom.
+  $$('.founder-feature img, .treatment-hero-photo, .about-photo, .branch-photo img, .home-portrait').filter(el => !atTop(el)).forEach(el => { el.classList.add('reveal-clip'); whenSeen(el, show); });
+  $$('.treatment-card-photo, .video-media').forEach(el => { el.classList.add('reveal-zoom'); whenSeen(el, show); });
 }
 
 /* ---------------------------------------------------------------- numbers */
@@ -122,32 +129,14 @@ function counters() {
     if (!m) return;
     const to = Number(m[1].replace(/,/g, ''));
     const suffix = m[2];
-    const o = { v: 0 };
-    el.setAttribute('aria-label', el.textContent!.trim());
+    const finalText = el.textContent!.trim();
+    el.setAttribute('aria-label', finalText);
+    // Keep the box at its final width while counting, so nothing around it reflows.
+    el.style.minWidth = `${el.getBoundingClientRect().width}px`;
     el.textContent = '0' + suffix;
-    gsap.to(o, {
-      v: to, duration: 2.2, ease: 'power3.out',
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-      onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-IN') + suffix),
-    });
-  });
-  $$('.experience-figures > div, .testimonial-grid > li').forEach(el => {
-    gsap.fromTo(el, { '--line': 0 }, { '--line': 1, duration: 1.4, ease: 'power3.inOut', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
-  });
-}
-
-/* ---------------------------------------------------------------- images */
-function imagery() {
-  $$('.founder-feature img, .treatment-hero-photo, .about-photo, .branch-photo img, .home-portrait').forEach(el => {
-    gsap.fromTo(el, { clipPath: 'inset(14% 10% 14% 10% round 28px)' }, {
-      clipPath: 'inset(0% 0% 0% 0% round 20px)', ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 40%', scrub: true },
-    });
-  });
-  $$('.treatment-card-photo img, .video-media img').forEach(el => {
-    gsap.fromTo(el, { scale: 1.2 }, {
-      scale: 1, ease: 'none',
-      scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'center center', scrub: true },
+    whenSeen(el, () => {
+      const o = { v: 0 };
+      gsap.to(o, { v: to, duration: 2, ease: 'power3.out', onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-IN') + suffix), onComplete: () => { el.textContent = finalText; } });
     });
   });
 }
@@ -160,8 +149,7 @@ function journey() {
     '--progress': 1, ease: 'none',
     scrollTrigger: { trigger: list, start: 'top 70%', end: 'bottom 55%', scrub: true },
   });
-  $$('li', list).forEach((step, i) => {
-    gsap.from(step, { opacity: 0, y: 34, duration: 1, ease: EASE, scrollTrigger: { trigger: step, start: 'top 88%', once: true }, delay: i * 0.05 });
+  $$('li', list).forEach(step => {
     ScrollTrigger.create({ trigger: step, start: 'top 68%', end: 'bottom 30%', toggleClass: { targets: step, className: 'is-active' } });
   });
 }
@@ -170,13 +158,15 @@ function journey() {
 function marquee() {
   const rows = $$('[data-marquee]');
   if (!rows.length) return;
+  const lean = rows.map(r => gsap.quickTo(r, 'skewX', { duration: 0.5, ease: 'power3' }));
   ScrollTrigger.create({
     onUpdate: st => {
       const v = gsap.utils.clamp(-8, 8, st.getVelocity() / 260);
-      rows.forEach(r => gsap.to(r, { skewX: -v, duration: 0.5, ease: 'power3', overwrite: 'auto' }));
+      lean.forEach(set => set(-v));
     },
   });
-  $$('.treatment-marquee').forEach(r => gsap.from(r.children, { opacity: 0, x: 120, duration: 1.6, ease: EASE, scrollTrigger: { trigger: r, start: 'top 95%', once: true } }));
+  // Pause the marquee while it is off screen.
+  $$('.treatment-marquee').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', toggleClass: { targets: el, className: 'is-live' } }));
 }
 
 /* ---------------------------------------------------------------- magnetic buttons */
@@ -199,24 +189,8 @@ function hero() {
   const root = document.querySelector<HTMLElement>('[data-hero]');
   if (!root) return;
 
-  // Mask each headline line so it can rise into place.
-  const lines = $$('h1 .h-display', root);
-  lines.forEach(l => { l.innerHTML = `<span class="h-line-inner">${l.innerHTML}</span>`; });
-  const crew = $$('.tooth-crew .crew-drop', root);
-
-  const tl = gsap.timeline({ defaults: { ease: EASE } });
-  tl.set(root.querySelector('h1'), { visibility: 'visible' })
-    .fromTo('.h-line-inner', { yPercent: 110, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.4, stagger: 0.12 }, 0.15)
-    .fromTo(root.querySelectorAll('.hero-reviews, .hero-experience'), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 0.1)
-    .fromTo('[data-hero-tooth]', { scale: 0.6, opacity: 0, rotate: -12, y: 60 }, { scale: 1, opacity: 1, rotate: 0, y: 0, duration: 1.8 }, 0.1)
-    .fromTo('[data-hero-ring]', { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.6 }, 0.2)
-    .fromTo('[data-hero-fade]', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.1 }, 0.55)
-    .fromTo('[data-hero-chip]', { scale: 0.5, opacity: 0, y: 20 }, { scale: 1, opacity: 1, y: 0, duration: 1, stagger: 0.12, ease: 'back.out(1.8)' }, 0.7)
-    .fromTo('[data-hero-card]', { opacity: 0, y: 50, rotate: -4 }, { opacity: 1, y: 0, rotate: 0, duration: 1.3 }, 0.8)
-    .fromTo('[data-hero-badge]', { scale: 0, rotate: -90, opacity: 1 }, { scale: 1, rotate: 0, opacity: 1, duration: 1.2, ease: 'back.out(1.6)' }, 1)
-    .fromTo('[data-hero-sparkles] path', { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.8, stagger: 0.08, ease: 'back.out(3)' }, 1)
-    // The crew drops in on bungee cords, one by one.
-    .fromTo(crew, { y: -140, opacity: 0 }, { y: 0, opacity: 1, duration: 1.3, stagger: 0.18, ease: 'bounce.out' }, 1.15);
+  // The entrance (headline, tooth, chips, crew, badge) is pure CSS in motion.css, so it starts on first paint
+  // without waiting for this script.
 
   // Scroll: the scene eases back while the copy drifts away.
   gsap.to('[data-hero-scene]', {
@@ -227,9 +201,10 @@ function hero() {
     yPercent: -18, opacity: 0.2, ease: 'none',
     scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
   });
-  // Chips float gently.
-  $$('[data-hero-chip]', root).forEach((chip, i) => {
-    gsap.to(chip, { y: i % 2 ? 10 : -10, duration: 2.6 + i * 0.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2 + i * 0.3 });
+  // Every looping hero animation (crew, chips, badge ring) pauses once the hero is off screen.
+  ScrollTrigger.create({
+    trigger: root, start: 'top bottom', end: 'bottom top',
+    onToggle: self => root.classList.toggle('is-paused', !self.isActive),
   });
 
   // Pointer: the tooth tilts toward the cursor.
@@ -244,13 +219,6 @@ function hero() {
     });
     root.addEventListener('pointerleave', () => { rx(0); ry(0); });
   }
-}
-
-/* ---------------------------------------------------------------- page intros */
-function pageIntro() {
-  const intro = document.querySelector<HTMLElement>('.page-intro, .booking-page');
-  if (!intro || intro.closest('.prototype-hero')) return;
-  gsap.fromTo(intro, { clipPath: 'inset(6% 4% 6% 4% round 60px)' }, { clipPath: 'inset(0% 0% 0% 0% round 40px)', duration: 1.4, ease: EASE, clearProps: 'clipPath' });
 }
 
 /* ---------------------------------------------------------------- WhatsApp: badge → corner */
@@ -271,58 +239,91 @@ function whatsapp() {
   }
 
   const state = { p: 0 };
-  const interpX = gsap.parseEase('power2.inOut');
-  const interpY = gsap.parseEase('power3.in');
+  const ease = gsap.parseEase('power3.inOut');
+  const smooth = (a: number, b: number, t: number) => { const x = gsap.utils.clamp(0, 1, (t - a) / (b - a)); return x * x * (3 - 2 * x); };
+  let corner = { x: 0, y: 0, w: 1 };
   let flying = false;
 
+  // Where the button sits when it has landed (measured once per flight, not every frame).
+  const measureCorner = () => {
+    const prev = fab.style.transform;
+    fab.style.transform = 'none';
+    const r = fab.getBoundingClientRect();
+    fab.style.transform = prev;
+    corner = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
+  };
+  // Start the flying copy's text ring at exactly the same angle as the hero badge's.
+  const ringAnim = (el: Element | null) => el?.querySelector('.wa-badge-ring')?.getAnimations?.()[0];
+  const syncRings = () => {
+    const from = ringAnim(badge), to = ringAnim(fab);
+    if (from && to && from.currentTime != null) to.currentTime = from.currentTime;
+  };
+
   const render = () => {
-    const p = state.p;
+    const t = ease(state.p);
     const b = badge.getBoundingClientRect();
-    const usable = b.width > 0;
-    fab.style.transform = '';
-    const f = fab.getBoundingClientRect();
-    if (!usable) {
-      // No badge on screen (very small phones): pop instead of fly.
-      gsap.set(fab, { scale: p, rotate: (1 - p) * -120, opacity: p > 0 ? 1 : 0 });
+    if (!b.width) {
+      // Badge not shown at this size: pop in place instead of flying.
+      gsap.set(fab, { x: 0, y: 0, scale: t, rotate: (1 - t) * -120, opacity: t > 0 ? 1 : 0 });
       return;
     }
-    const fx = f.left + f.width / 2, fy = f.top + f.height / 2;
     const bx = b.left + b.width / 2, by = b.top + b.height / 2;
-    const cx = gsap.utils.interpolate(bx, fx, interpX(p));
-    const cy = gsap.utils.interpolate(by, fy, interpY(p));
-    const size = gsap.utils.interpolate(b.width, f.width, p);
-    const s = size / f.width;
-    fab.style.transform = `translate(${cx - fx}px, ${cy - fy}px) scale(${s}) rotate(${(1 - p) * -200}deg)`;
+    // One smooth arc (quadratic curve) from the badge to the corner, lifted a little above both ends.
+    const cx = (bx + corner.x) / 2;
+    const cy = Math.min(by, corner.y) - Math.abs(corner.x - bx) * 0.16;
+    const u = 1 - t;
+    const x = u * u * bx + 2 * u * t * cx + t * t * corner.x;
+    const y = u * u * by + 2 * u * t * cy + t * t * corner.y;
+    const scale = (b.width + (corner.w - b.width) * t) / corner.w;
+    // A full roll to the left, so it starts and ends upright.
+    fab.style.transform = `translate3d(${x - corner.x}px, ${y - corner.y}px, 0) scale(${scale}) rotate(${-360 * t}deg)`;
+    if (shell) shell.style.opacity = String(1 - smooth(0.12, 0.6, t));
+    core.style.transform = `scale(${0.56 + 0.44 * smooth(0.18, 0.78, t)})`;
+  };
+
+  const takeOff = () => {
+    if (flying) return;
+    flying = true;
+    gsap.killTweensOf(core);
+    measureCorner();
+    syncRings();
+    render(); // positioned on the badge before it becomes visible, so nothing flashes in the corner
+    fab.dataset.state = 'flying';
     fab.style.opacity = '1';
-    if (shell) shell.style.opacity = String(gsap.utils.clamp(0, 1, 1 - p * 1.6));
-    core.style.transform = `scale(${gsap.utils.interpolate(0.56, 1, gsap.utils.clamp(0, 1, p * 1.25))})`;
+    badge.style.visibility = 'hidden';
+    // Re-positioned every frame from the badge's live position, and on every scroll event too
+    // (scroll events carry the fresh scroll position), so it never trails the page by a frame.
+    gsap.ticker.add(render);
+    addEventListener('scroll', render, { passive: true });
+  };
+
+  const land = (to: 0 | 1) => {
+    gsap.ticker.remove(render);
+    removeEventListener('scroll', render);
+    flying = false;
+    fab.style.transform = '';
+    core.style.transform = '';
+    if (shell) shell.style.opacity = '';
+    if (to === 1) {
+      fab.dataset.state = 'corner';
+      // Soft landing: a small squash and settle, starting from its current size (no jump).
+      gsap.timeline()
+        .to(core, { scale: 1.1, duration: 0.16, ease: 'power2.out' })
+        .to(core, { scale: 1, duration: 0.7, ease: 'elastic.out(1, .5)', clearProps: 'transform' });
+      gsap.fromTo(label, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out', delay: 0.2, clearProps: 'all' });
+      fab.classList.add('is-peeking');
+      setTimeout(() => fab.classList.remove('is-peeking'), 2600);
+    } else {
+      fab.dataset.state = 'docked';
+      fab.style.opacity = '';
+      badge.style.visibility = '';
+    }
   };
 
   const fly = (to: 0 | 1) => {
     gsap.killTweensOf(state);
-    flying = true;
-    fab.dataset.state = 'flying';
-    badge.style.visibility = 'hidden';
-    gsap.to(state, {
-      p: to, duration: 1.15, ease: 'none', onUpdate: render,
-      onComplete: () => {
-        flying = false;
-        fab.style.transform = '';
-        core.style.transform = '';
-        if (shell) shell.style.opacity = '';
-        if (to === 1) {
-          fab.dataset.state = 'corner';
-          gsap.fromTo(core, { scale: 0.86 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1, .4)', clearProps: 'transform' });
-          gsap.fromTo(label, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out', delay: 0.15, clearProps: 'all' });
-          fab.classList.add('is-peeking');
-          setTimeout(() => fab.classList.remove('is-peeking'), 2600);
-        } else {
-          fab.dataset.state = 'docked';
-          fab.style.opacity = '';
-          badge.style.visibility = '';
-        }
-      },
-    });
+    takeOff();
+    gsap.to(state, { p: to, duration: 1.05, ease: 'none', onComplete: () => land(to) });
   };
 
   ScrollTrigger.create({
@@ -330,8 +331,7 @@ function whatsapp() {
     onEnter: () => fly(1),
     onLeaveBack: () => fly(0),
   });
-  // Keep the flight honest if the page is resized mid-flight.
-  addEventListener('resize', () => { if (flying) render(); });
+  addEventListener('resize', () => { if (flying) measureCorner(); });
 }
 
 /* ---------------------------------------------------------------- init */
@@ -344,17 +344,16 @@ function init() {
     return;
   }
   document.documentElement.classList.add('js-motion');
-  initLenis();
+  // What you can see first runs straight away…
+  anchors();
   header();
+  hero();
+  whatsapp();
   reveals();
   counters();
-  imagery();
-  journey();
-  marquee();
-  magnetic();
-  hero();
-  pageIntro();
-  whatsapp();
+  // …the rest waits until the browser is idle, so the first screen is ready sooner.
+  const later = () => { journey(); marquee(); magnetic(); ScrollTrigger.refresh(); };
+  if ('requestIdleCallback' in window) requestIdleCallback(later, { timeout: 500 }); else setTimeout(later, 200);
   // Split text only once the font is in, so line breaks are measured correctly.
   document.fonts.ready.then(() => { splitHeadings(); ScrollTrigger.refresh(); });
 }
