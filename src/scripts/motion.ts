@@ -34,29 +34,6 @@ function initLenis() {
   document.querySelectorAll('dialog').forEach(d => d.setAttribute('data-lenis-prevent', ''));
 }
 
-/* ---------------------------------------------------------------- custom cursor */
-function initCursor() {
-  if (!finePointer.matches) return;
-  const c = document.createElement('div');
-  c.className = 'cursor is-hidden';
-  c.setAttribute('aria-hidden', 'true');
-  c.innerHTML = '<span></span>';
-  document.body.appendChild(c);
-  const label = c.querySelector('span')!;
-  const x = gsap.quickTo(c, 'x', { duration: 0.45, ease: 'power3' });
-  const y = gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3' });
-  addEventListener('pointermove', e => { x(e.clientX); y(e.clientY); c.classList.remove('is-hidden'); }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => c.classList.add('is-hidden'));
-  $$('.treatment-card').forEach(el => (el.dataset.cursor ||= 'View'));
-  $$('.video-play').forEach(el => (el.dataset.cursor ||= 'Play'));
-  document.addEventListener('pointerover', e => {
-    const t = (e.target as Element).closest<HTMLElement>('[data-cursor]');
-    c.classList.toggle('is-big', !!t);
-    label.textContent = t?.dataset.cursor ?? '';
-    c.classList.toggle('is-link', !t && !!(e.target as Element).closest('a, button, summary, label'));
-  });
-}
-
 /* ---------------------------------------------------------------- header + progress */
 function header() {
   const bar = document.createElement('div');
@@ -368,7 +345,6 @@ function init() {
   }
   document.documentElement.classList.add('js-motion');
   initLenis();
-  initCursor();
   header();
   reveals();
   counters();
