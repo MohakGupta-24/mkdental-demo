@@ -197,8 +197,6 @@ svg { flex-shrink: 0; }
 .prototype-hero p { color: white; margin-top: 1.35rem; }
 .prototype-hero .eyebrow { color: white; background: var(--action-strong); letter-spacing: .005em; text-transform: none; }
 .prototype-hero .btn-white, .prototype-hero [data-hero-badge] { color: var(--deep); }
-.prototype-hero [data-hero-badge] { right: .75rem; background: var(--surface-tint); }
-.prototype-hero [data-hero-badge]:hover { background: var(--paper); }
 .prototype-hero .btn-white { background: var(--accent); }
 .prototype-hero .btn-white .btn-icon { background: var(--deep); color: var(--accent); }
 .prototype-hero .btn-white:hover { background: var(--accent-hover); color: var(--deep); }
@@ -530,14 +528,13 @@ svg { flex-shrink: 0; }
 .hero-reviews small { display: block; font-size: .78rem; color: var(--muted); }
 .hero-reviews:hover strong { text-decoration: underline; text-underline-offset: .15em; }
 @media (min-width: 40rem) {
-  .prototype-hero [data-hero-badge] { right: 5%; }
   .prototype-hero [data-hero-card] { left: 1%; }
 }
 @media (min-width: 40rem) and (max-width: 79.999rem) {
-  .prototype-hero [data-hero-badge] { top: 0; bottom: auto; right: 14%; width: 7rem; height: 7rem; }
+  .prototype-hero [data-hero-badge] { top: 0; bottom: auto; right: 10%; width: 7rem; height: 7rem; }
 }
 @media (min-width: 80rem) {
-  .prototype-hero [data-hero-badge] { right: 14%; bottom: -3%; width: 7.75rem; height: 7.75rem; }
+  .prototype-hero [data-hero-badge] { top: auto; right: 12%; bottom: -3%; width: 7.75rem; height: 7.75rem; }
   .prototype-hero [data-hero-card] { left: 0; }
   .prototype-hero-doctor { width: 9rem; height: 11.25rem; }
   .prototype-hero-profile { padding-inline: .95rem; }
@@ -569,13 +566,6 @@ svg { flex-shrink: 0; }
 
 .founder-feature .lead, .team-note, .source-note, .closing-inner p, .treatment-card-copy p, .visit-steps p { text-wrap: pretty; }
 .neighbourhood-clinics small.neighbourhood-rating { color: var(--link); font-weight: 650; }
-@media (max-width: 47.999rem) {
-  .prototype-hero [data-hero-badge] { display: none; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .booking-badge-arrow { transition: transform .18s ease-out; }
-  [data-hero-badge]:hover .booking-badge-arrow { transform: rotate(15deg); }
-}
 
 .video-media.has-player { min-height: 200px; }
 .video-media.has-player iframe { position: absolute; inset: 0; }
@@ -596,12 +586,6 @@ svg { flex-shrink: 0; }
       color var(--motion-quick) ease, scale var(--motion-quick) var(--motion-out);
   }
 
-  .clinic-finder-grid [data-motion-played] dt > svg,
-  .neighbourhood-clinics [data-motion-played] > a > svg {
-    animation: clinic-pin-arrive .4s var(--motion-out) both;
-    animation-delay: var(--entrance-delay, 0ms);
-  }
-
   .faq summary svg, .impact-recognition summary svg {
     transition: transform var(--motion-standard) var(--motion-out);
   }
@@ -611,12 +595,6 @@ svg { flex-shrink: 0; }
   .callback-complete:not([hidden]) .icon-tile {
     animation: clinic-pin-arrive .34s var(--motion-out);
   }
-}
-@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
-  [data-motion-played]:nth-child(2) { --entrance-delay: 45ms; }
-  [data-motion-played]:nth-child(3) { --entrance-delay: 90ms; }
-  [data-motion-played]:nth-child(4) { --entrance-delay: 135ms; }
-  [data-motion-played]:nth-child(5) { --entrance-delay: 180ms; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .treatment-card {
@@ -645,67 +623,4 @@ svg { flex-shrink: 0; }
 @keyframes call-panel-in {
   from { translate: 0 6px; }
   to { translate: 0 0; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-hero-scene][data-motion-played] [data-hero-tooth] {
-    animation: tooth-scene-in .95s var(--motion-out) both;
-  }
-  [data-hero-scene][data-motion-played] [data-hero-ring] {
-    animation: tooth-ring-in .8s var(--motion-out) both;
-  }
-  [data-hero-scene][data-motion-played] [data-hero-sparkles] path {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: tooth-sparkle-in .72s var(--motion-out) .24s both;
-  }
-  [data-hero-scene][data-motion-played] [data-hero-sparkles] path:nth-child(even) { animation-delay: .4s; }
-  [data-hero-scene][data-motion-played] [data-hero-chip]:not(:focus),
-  [data-hero-scene][data-motion-played] [data-hero-card]:not(:focus-within) {
-    animation: home-card-in .72s var(--motion-out) .2s both;
-  }
-  [data-hero-scene][data-motion-played] [data-hero-chip] + [data-hero-chip]:not(:focus) { animation-delay: .33s; }
-  [data-hero-scene][data-motion-played] [data-hero-chip] + [data-hero-chip] + [data-hero-chip]:not(:focus) { animation-delay: .46s; }
-  [data-hero-scene][data-motion-played] [data-hero-card]:not(:focus-within) { animation-delay: .53s; }
-
-  .home-portrait[data-motion-played]:not(:focus-within) { animation: portrait-in .86s var(--motion-out); }
-
-  .clinic-finder-grid > [data-motion-played]:not(:focus-within),
-  .neighbourhood-clinics [data-motion-played]:not(:focus-within),
-  .featured-treatments > [data-motion-played]:not(:focus-within),
-  .featured-patient-videos > [data-motion-played]:not(:focus-within) {
-    animation: home-card-in .68s var(--motion-out) var(--entrance-delay, 0ms) both;
-  }
-  .featured-treatments > [data-motion-played]:not(:focus-within) .treatment-card-photo,
-  .featured-patient-videos > [data-motion-played]:not(:focus-within) .video-media {
-    animation: card-media-in .82s var(--motion-out) var(--entrance-delay, 0ms) backwards;
-  }
-  .experience-figures > [data-motion-played] dd {
-    animation: home-card-in .64s var(--motion-out) var(--entrance-delay, 0ms) both;
-  }
-}
-@keyframes tooth-scene-in {
-  from { translate: 0 28px; scale: .9; opacity: .62; }
-  to { translate: 0 0; scale: 1; opacity: 1; }
-}
-@keyframes tooth-ring-in {
-  from { scale: .72 .92; opacity: .35; }
-  to { scale: 1; opacity: 1; }
-}
-@keyframes tooth-sparkle-in {
-  from { transform: scale(.35); opacity: .35; }
-  60% { transform: scale(1.22); opacity: 1; }
-  to { transform: scale(1); opacity: 1; }
-}
-@keyframes portrait-in {
-  from { translate: 0 18px; scale: .976; }
-  to { translate: 0 0; scale: 1; }
-}
-@keyframes home-card-in {
-  from { transform: translateY(17px); }
-  to { transform: translateY(0); }
-}
-@keyframes card-media-in {
-  from { clip-path: inset(5% 5% round 1rem); }
-  to { clip-path: inset(0 round 1rem); }
 }

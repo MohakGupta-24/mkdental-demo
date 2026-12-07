@@ -162,3 +162,8 @@ export function callbackHref(options: { branch?: string; treatment?: string } = 
   if (options.treatment) params.set('treatment', options.treatment);
   return params.size ? `/book/?${params}` : '/book/';
 }
+
+// WhatsApp chat: add the clinic's WhatsApp number (country code + digits, e.g. '91XXXXXXXXXX') to switch on real chats.
+// While it is empty, the WhatsApp buttons open a preview dialog (or the callback form on a launch build).
+export const whatsappNumber = '';
+export const whatsappMessage = 'Hi MK Dental, I would like to book a consultation.';

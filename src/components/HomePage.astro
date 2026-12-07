@@ -12,8 +12,16 @@ import GoogleReviewOverview from './GoogleReviewOverview.astro';
 import { commonQuestions, treatments } from '../content';
 import vercelHero from '../design/vercel-hero.html?raw';
 import NeighbourhoodHero from './NeighbourhoodHero.astro';
+import TreatmentMarquee from './TreatmentMarquee.astro';
+import { toothCrew } from '../design/tooth-crew';
+import { whatsappIcon } from '../design/whatsapp-icon';
+import { whatsappLinkHtml } from '../whatsapp';
 
-const [animatedBeforeReviews, animatedAfterReviews] = vercelHero.split('<!-- HERO_REVIEWS -->');
+const heroHtml = vercelHero
+  .replace('<!-- TOOTH_CREW -->', toothCrew)
+  .replace('__WA_LINK__', whatsappLinkHtml)
+  .replace('__WA_ICON__', whatsappIcon);
+const [animatedBeforeReviews, animatedAfterReviews] = heroHtml.split('<!-- HERO_REVIEWS -->');
 const { concept } = Astro.props as { concept: 'animated' | 'portrait' | 'neighbourhood' };
 
 const featured = ['root-canal', 'dental-implants', 'braces-and-aligners', 'kids-dentistry']
@@ -24,6 +32,7 @@ const featured = ['root-canal', 'dental-implants', 'braces-and-aligners', 'kids-
     <Fragment set:html={animatedBeforeReviews} />
     <GoogleReviewOverview />
     <Fragment set:html={animatedAfterReviews} />
+    <TreatmentMarquee />
   </>}
   {concept === 'neighbourhood' && <NeighbourhoodHero />}
   {concept === 'portrait' && <section class="page-intro home-intro" aria-labelledby="home-title">
@@ -112,26 +121,3 @@ const featured = ['root-canal', 'dental-implants', 'braces-and-aligners', 'kids-
   </section>
 </SiteLayout>
 
-
-<script>
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        if (!reduceMotion.matches) entry.target.setAttribute('data-motion-played', '');
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: .16 });
-
-    document.querySelectorAll([
-      '[data-hero-scene]',
-      '.home-portrait',
-      '.clinic-finder-grid > li',
-      '.neighbourhood-clinics li',
-      '.featured-treatments > .treatment-card',
-      '.experience-figures > div',
-      '.featured-patient-videos > .resource-video',
-    ].join(', ')).forEach(target => observer.observe(target));
-  }
-</script>

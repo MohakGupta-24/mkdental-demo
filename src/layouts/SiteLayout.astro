@@ -1,9 +1,12 @@
 ---
 import '../styles/site.css';
+import '../styles/motion.css';
 import Icon from '../components/Icon.astro';
 import CallButton from '../components/CallButton.astro';
 import { isPitchRoute, publicOrigin } from '../site-mode';
 import { branches, callbackHref, mainPhone, officialSite } from '../content';
+import { whatsapp } from '../whatsapp';
+import { whatsappIcon } from '../design/whatsapp-icon';
 
 const {
   title, description, branch, treatment, animatedHero = false,
@@ -33,6 +36,15 @@ const nav = [
     <link rel="preload" href="/prototype/inter-tight-latin-wght-normal.DX-nOvPD.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     {animatedHero && <link rel="stylesheet" href="/prototype/base.css" />}
     <title>{title} | MK Dental</title>
+    <!-- Hide animated elements before first paint, only when motion will run; never leave them hidden if scripts fail. -->
+    <script is:inline>
+      (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var d = document.documentElement;
+        d.classList.add('js-motion');
+        setTimeout(function () { if (!window.__motionReady) d.classList.remove('js-motion'); }, 2500);
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -89,6 +101,21 @@ const nav = [
         <a class="button primary" href={callback}><Icon name="calendar" size={17} /> Request a callback</a>
       </nav>
     )}
+    <a class="wa-fab" data-wa-fab data-state={animatedHero ? 'docked' : 'corner'} href={whatsapp.href} aria-label={whatsapp.label} {...whatsapp.attrs}>
+      <span class="wa-fab-pulse" aria-hidden="true"></span>
+      {animatedHero && <span class="wa-fab-shell" aria-hidden="true"><svg class="wa-badge-ring" viewBox="0 0 120 120"><defs><path d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" id="fab-circle"></path></defs><text><textPath href="#fab-circle" lengthAdjust="spacing" textLength="272">CHAT ON WHATSAPP • BOOK A VISIT • </textPath></text></svg></span>}
+      <span class="wa-fab-core"><Fragment set:html={whatsappIcon} /></span>
+      <span class="wa-fab-label" aria-hidden="true">Chat on WhatsApp</span>
+    </a>
+    {whatsapp.preview && <dialog id="wa-demo" class="call-dialog" aria-labelledby="wa-title">
+      <form method="dialog">
+        <div class="dialog-top"><span class="icon-tile wa-tile"><Fragment set:html={whatsappIcon} /></span><button class="icon-button" aria-label="Close WhatsApp preview" autofocus><Icon name="close" size={21} /></button></div>
+        <p class="eyebrow">WhatsApp preview</p>
+        <h2 id="wa-title">Chat with MK Dental</h2>
+        <p>On the live site, this opens a WhatsApp chat with reception, with a message ready to send. This preview doesn’t open WhatsApp.</p>
+        <div class="actions"><button class="button primary" value="close">Done</button><a class="button secondary" href="/book/">Request a callback</a></div>
+      </form>
+    </dialog>}
     {!publicOrigin && <dialog id="call-demo" class="call-dialog" aria-labelledby="call-title">
       <form method="dialog">
         <div class="dialog-top"><span class="icon-tile"><Icon name="phone" /></span><button class="icon-button" aria-label="Close call preview" autofocus><Icon name="close" size={21} /></button></div>
@@ -100,11 +127,21 @@ const nav = [
       </form>
     </dialog>}
     <script>
+      import '../scripts/motion';
       const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
       document.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || !menu?.open) return;
         menu.open = false;
         menu.querySelector('summary')?.focus();
+      });
+
+      const waDialog = document.querySelector<HTMLDialogElement>('#wa-demo');
+      document.querySelectorAll<HTMLAnchorElement>('[data-wa-preview]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (!waDialog) return;
+          event.preventDefault();
+          waDialog.showModal();
+        });
       });
 
       const dialog = document.querySelector<HTMLDialogElement>('#call-demo');
