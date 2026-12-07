@@ -263,3 +263,13 @@
 .js-motion .reveal-clip:not(.is-in) { clip-path: inset(12% 9% 12% 9% round 28px); }
 .reveal-zoom:not(.is-done) img { transition: scale 1.6s var(--ease-out-expo); }
 .js-motion .reveal-zoom:not(.is-in) img { scale: 1.18; }
+
+/* The footer's last line always ends above the floating WhatsApp button, so no link sits under it. */
+.site-footer { padding-bottom: 5.75rem; }
+@media (max-width: 48rem) {
+  .site-footer { padding-bottom: 5.5rem; }
+  body:has(.mobile-actions) .site-footer { padding-bottom: calc(4.1rem + env(safe-area-inset-bottom) + 4.9rem); }
+}
+@media (max-width: 58rem) and (max-height: 32rem) and (orientation: landscape) {
+  body:has(.mobile-actions) .site-footer { padding-bottom: 5.5rem; }
+}
